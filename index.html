@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIMP XCF for Inkscape: save and open layered GIMP files, without GIMP</title>
+<meta name="description" content="An Inkscape extension that saves a drawing as a layered GIMP XCF file, and opens XCF files with their layers. It writes and reads XCF itself, so it needs no GIMP: it works with GIMP 3 and in the Inkscape Flatpak.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GIMP XCF for Inkscape: open and save, without GIMP">
+<meta property="og:description" content="File > Save As > GIMP XCF with layers. Layers stay layers, sublayers become layer groups, and visibility, opacity and blend modes stay editable in GIMP.">
+<meta property="og:url" content="https://sandbranch.github.io/inkscape-xcf-export/">
+<meta property="og:image" content="https://sandbranch.github.io/inkscape-xcf-export/img/layers.svg">
+<meta property="og:image:alt" content="The test drawing layers.svg: overlapping red, blue, cyan, yellow and green shapes on five layers">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="kin" aria-label="Related sandbranch tools">
+  <span class="kin-label">sandbranch, Inkscape and GIMP:</span>
+  <a href="./" aria-current="page">GIMP XCF for Inkscape</a>
+  <a href="https://sandbranch.github.io/inkscape-gimp-link/">Inkscape GIMP Link</a>
+  <a href="https://sandbranch.github.io/gimp-blender-link/">GIMP Link for Blender</a>
+</nav>
+
+<div class="frame">
+
+<header class="mast">
+  <p class="crumb"><span class="i">Inkscape</span> extension, output and input / <span class="g">GIMP</span> XCF / GPL-2.0-or-later</p>
+  <h1>GIMP XCF for <span class="i">Inkscape</span>:<br>open and save, without <span class="g">GIMP</span></h1>
+  <p class="lede">Save an Inkscape drawing as a layered GIMP image: <b>File &gt; Save As... &gt;
+  GIMP XCF with layers (*.xcf)</b>. And open a GIMP image in Inkscape with its layers:
+  <b>File &gt; Open</b> an <code>.xcf</code> file. It writes and reads the XCF file itself,
+  in Python, so it needs no GIMP at all.</p>
+  <div class="hex" aria-label="The first bytes of every file it writes: gimp xcf v010"><span><b>67</b><i>g</i></span><span><b>69</b><i>i</i></span><span><b>6d</b><i>m</i></span><span><b>70</b><i>p</i></span><span><b>20</b><i>sp</i></span><span><b>78</b><i>x</i></span><span><b>63</b><i>c</i></span><span><b>66</b><i>f</i></span><span><b>20</b><i>sp</i></span><span><b>76</b><i>v</i></span><span><b>30</b><i>0</i></span><span><b>31</b><i>1</i></span><span><b>30</b><i>0</i></span><span><b>00</b><i>\0</i></span></div>
+  <p class="hex-cap">the first 14 bytes of every file it saves: XCF version 10, the one GIMP 2.10 introduced</p>
+</header>
+
+<div class="page">
+
+<aside class="dock" aria-label="Sections">
+  <p class="dock-title">Layers</p>
+  <div class="dock-mode"><span>Mode: Normal</span><span>100.0</span></div>
+  <ol>
+      <li><a href="#save"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Save as XCF</span></a></li>
+      <li class="sub"><a href="#blend"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Blend modes</span></a></li>
+      <li><a href="#open"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Open XCF</span></a></li>
+      <li><a href="#why"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Why no GIMP</span></a></li>
+      <li><a href="#get"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Get it</span></a></li>
+      <li><a href="#limits"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Known differences</span></a></li>
+      <li><a href="#tests"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Tests</span></a></li>
+      <li><a href="#upstream"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Upstream</span></a></li>
+      <li><a href="#lineage"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><span>Lineage</span></a></li>
+  </ol>
+</aside>
+
+<main>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="save">Saving GIMP files: what you get</h2><span class="mode">Normal 100</span></div>
+  <div class="pair">
+    <figure>
+      <div class="canvas checks"><img src="img/layers.svg" width="454" height="302"
+        alt="layers.svg: a red rectangle on the Back layer, a half transparent blue circle on Middle, a yellow rectangle on a sublayer, a cyan ellipse multiplied over them, and a small green rectangle outside any layer"></div>
+      <figcaption><code>tests/data/layers.svg</code>, one of the test drawings, over GIMP's
+      transparency checks. At 96 dpi it becomes a 454 x 302 pixel image.</figcaption>
+    </figure>
+    <figure>
+      <div class="tree" role="img" aria-label="The layer tree GIMP 3 reads from the saved file">
+        <p class="dock-title"><span>Layers in GIMP 3</span><span>mode / opacity</span></p>
+        <ul>
+          <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Top multiply</span><span class="m">Multiply</span></div></li>
+          <li class="grp"><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Middle</span><span class="m">group, 50</span></div>
+            <ul>
+              <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"></svg><span class="off">Sub hidden</span><span class="m">hidden</span></div></li>
+              <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Sub one</span><span class="m">Normal</span></div></li>
+              <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Middle #1</span><span class="m">Normal</span></div></li>
+            </ul></li>
+          <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Back</span><span class="m">Normal</span></div></li>
+          <li><div><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span>Objects outside layers</span><span class="m">Normal</span></div></li>
+        </ul>
+      </div>
+      <figcaption>The layer tree GIMP 3 must report after loading the saved file, as the
+      end-to-end test checks it (<code>tests/data/layers.expect.json</code>). Middle had
+      sublayers, so it is a layer group, still at 50 %; the circle that lies directly
+      in it gets a layer of its own (GIMP names it Middle #1). The empty layer is left out.</figcaption>
+    </figure>
+  </div>
+  <ul class="dots">
+    <li>Each layer becomes a GIMP layer, cropped to its content and placed where it was.
+      Layers with sublayers become <b>layer groups</b>. Objects outside any layer get a
+      layer of their own.</li>
+    <li><b>Visibility, opacity and blend mode</b> stay layer properties in GIMP, not baked
+      into the pixels. Hidden layers come along, still hidden.</li>
+    <li>It <b>looks the same</b> in GIMP: layers blend in sRGB as Inkscape draws them
+      (checked pixel by pixel, see Tests).</li>
+    <li><b>Guides</b>, the <b>grid</b>, the <b>resolution</b> and the document unit.
+      An optional bottom layer with the page colour.</li>
+    <li>A layer with a filter, clip or mask that also has sublayers is rendered as one
+      layer, since GIMP has no group-level equivalent.</li>
+  </ul>
+  <p class="note">Options: resolution, sublayers as groups, crop, hidden layers,
+  background, guides, grid, blend modes GIMP lacks, and "blend in linear light" for
+  GIMP's own default compositing.</p>
+</section>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="blend">Blend modes</h2><span class="mode">15 of them</span></div>
+  <figure class="blendfig">
+    <div class="canvas checks"><img src="img/blend.svg" width="600" height="375" loading="lazy"
+      alt="Fifteen tiles, each a gradient square and a green circle with a yellow to green gradient layer blended over them in one of the CSS blend modes"></div>
+    <figcaption><code>tests/data/blend.svg</code>: every CSS blend mode, one tile each, in this order:</figcaption>
+    <div class="modes"><span class="">multiply</span><span class="">screen</span><span class="">overlay</span><span class="">darken</span><span class="">lighten</span><span class="bk">color-dodge *</span><span class="bk">color-burn *</span><span class="">hard-light</span><span class="bk">soft-light *</span><span class="">difference</span><span class="">exclusion</span><span class="bk">hue *</span><span class="bk">saturation *</span><span class="bk">color *</span><span class="bk">luminosity *</span></div>
+  </figure>
+  <p>CSS blend modes with a GIMP equivalent (multiply, screen, overlay, darken, lighten,
+  hard light, difference, exclusion) become that GIMP mode. The seven that GIMP computes
+  differently (marked *) are baked: blended with what lies below them, by the W3C
+  formulas, into a Normal layer. Or keep the nearest GIMP mode instead, which stays
+  editable but looks different.</p>
+</section>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="open">Opening GIMP files</h2><span class="mode">Input</span></div>
+  <p>Inkscape has no XCF import of its own. This one reads the file itself:</p>
+  <ul class="dots">
+    <li>Each GIMP layer becomes an Inkscape layer holding its pixels at their position;
+      layer groups become sublayers.</li>
+    <li>Visibility, opacity and the blend modes CSS has stay editable. Other GIMP modes
+      are shown as Normal, with a message.</li>
+    <li>Layer masks are applied to the pixels. Guides come along. The page size follows
+      the image's resolution, or one image pixel per px.</li>
+    <li>Every GIMP 2.10 and 3.x file: 8, 16 and 32-bit integer, half and full float,
+      linear and perceptual, RGB, grey and indexed, RLE and zlib. Pixels come out as
+      8-bit sRGB.</li>
+    <li>GIMP 3's layer effects (non-destructive filters) are not applied: the layer shows
+      without them, with a message.</li>
+  </ul>
+  <p class="note">Inkscape stacks layers the way SVG does, in sRGB. GIMP composites
+  differently (by default in linear light, among other things), so where layers are
+  partly transparent or blended, the picture can look somewhat different from GIMP's,
+  although every layer's pixels are GIMP's own.</p>
+</section>
+
+<section>
+  <div class="row g"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="why">Why it needs no GIMP</h2><span class="mode">Script-Fu: off</span></div>
+  <p>Inkscape's own "GIMP XCF maintaining layers" output drives GIMP through Script-Fu.
+  It stopped working with GIMP 3, whose Script-Fu no longer has the GIMP 2 calls it uses
+  (<a href="https://gitlab.com/inkscape/extensions/-/issues/599">inkscape/extensions#599</a>),
+  it has failed on Windows since 2022
+  (<a href="https://gitlab.com/inkscape/extensions/-/issues/521">#521</a>), and in the
+  Inkscape Flatpak it is not even offered, since GIMP is outside the sandbox. This
+  extension writes the XCF file itself, so it works with GIMP 3 and from the Flatpak.</p>
+</section>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="get">Get it</h2><span class="mode">v0.1.0</span></div>
+  <p class="status"><b>Release status:</b> the first release, 0.1.0, is prepared but not
+  published yet. Until it is, install from the repository; it is Python only, nothing
+  to build.</p>
+  <div>
+    <div>
+      <h3>Requirements</h3>
+      <ul class="dots">
+        <li>Inkscape, tested with 1.4.4 (Flatpak). Older Inkscape versions are not tested yet.</li>
+        <li>numpy and Pillow, which the Inkscape Flatpak has.</li>
+        <li>GIMP only to open the result: tested with GIMP 3.2.8. The files are XCF
+          version 10, so GIMP 2.10 should read them too, but that is not tested yet.</li>
+        <li>Tested on Linux; Windows and macOS are not tested yet.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Install</h3>
+<pre><code>git clone https://github.com/sandbranch/inkscape-xcf-export
+cd inkscape-xcf-export
+# symlinks into your Inkscape extensions folder
+dev/install.sh
+# to remove it again
+dev/install.sh --uninstall</code></pre>
+      <p class="note">It finds the Flatpak's folder
+      (<code>~/.var/app/org.inkscape.Inkscape/config/inkscape/extensions</code>) or the
+      native one (<code>~/.config/inkscape/extensions</code>); set
+      <code>INKSCAPE_EXTENSIONS_DIR</code> for another. Restart Inkscape.</p>
+    </div>
+  </div>
+  <h3>From the command line</h3>
+<pre><code>inkscape drawing.svg --export-extension=org.sandbranch.output.xcf \
+    --export-filename=drawing.xcf</code></pre>
+</section>
+
+<section>
+  <div class="row g"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="limits">Known differences</h2><span class="mode">Normal 100</span></div>
+  <ul class="dots">
+    <li>With "Add page colour as background layer", a blend-mode layer in GIMP also blends
+      with the background layer. Inkscape draws the page colour under the finished
+      drawing, so there it does not.</li>
+    <li>8-bit only, like Inkscape's PNG export by default.</li>
+    <li>Only the first page of a multi-page document; a layer whose content is only on
+      other pages is left out.</li>
+    <li>An old-style grid such as <code>spacingx="5mm"</code> is saved the way Inkscape 1.4
+      draws it, which in a document with a scaled viewBox is not 5 mm.</li>
+    <li>When nothing is visible, the export stops with a message, but Inkscape's extension
+      machinery may leave an empty file behind.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="tests">Tests</h2><span class="mode">pixel by pixel</span></div>
+  <p>End to end (<code>tests/run.sh</code>), every test drawing is exported, loaded in
+  GIMP 3 headless, and checked twice: GIMP's layer tree, guides and grid against the
+  expected ones, and GIMP's flattened image against Inkscape's own PNG export. A file
+  passes when the mean difference is under 0.5 of 255 and at most 0.5 % of the pixels
+  differ by more than 8.</p>
+  <p>For opening, GIMP 3 makes test files in eight variants (8-bit, 16-bit linear, half
+  and full float, 32-bit, grey, indexed, and one with a layer effect), and the reader must
+  match the layers as GIMP itself decodes them. Opening a file saved by the export gives
+  back the original drawing (within 3 levels).</p>
+  <p class="note">Unit tests (<code>python3 -m pytest tests/</code>) need neither Inkscape
+  nor GIMP and run on GitHub Actions; they check the writer against
+  <code>tests/data/gimp-reference.xcf</code>, a file GIMP 3.2.8 saved itself. Not tested
+  yet: the options dialog itself, GIMP 2.10, Inkscape before 1.4.4, Windows and macOS.</p>
+</section>
+
+<section>
+  <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="upstream">Upstream</h2><span class="mode">gimp_xcf.py</span></div>
+  <p>This is meant to replace <code>gimp_xcf.py</code> in
+  <a href="https://gitlab.com/inkscape/extensions">inkscape/extensions</a>, keeping its
+  extension id, class name, short options and defaults. The repository has the scripts
+  that build that change in a checkout of inkscape/extensions and record the mocks its
+  tests replay (<code>dev/make-upstream.py</code>, <code>dev/record-upstream-mocks.sh</code>).</p>
+</section>
+
+<section class="lineage">
+  <div class="row g"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="lineage">Lineage and credits</h2><span class="mode">since 2006</span></div>
+  <dl>
+    <dt>The GIMP XCF output of Inkscape 0.44 <small>2006</small></dt>
+    <dd>The <a href="https://web.archive.org/web/20071230063559/http://wiki.inkscape.org/wiki/index.php/ReleaseNotes044">0.44 release notes</a>
+      introduced it: it exported the top-level layers as PNGs and had GIMP assemble them
+      into an XCF; it needed Python, PyXML and GIMP 2.2 or later on the path, and did not work on
+      Windows yet. Its script, <code>gimp_xcf.py</code>, is by <b>Aaron Spike</b> (2006) and
+      <b>Nicolas Dufour</b> (2010 to 2012). This extension started from its option set and
+      some of its code, and keeps their copyright lines.</dd>
+    <dt>The XCF format description <small>2006 to today</small></dt>
+    <dd>Written by <b>Henning Makholm</b> in 2006 and kept by the GIMP developers, now at
+      <a href="https://developer.gimp.org/core/standards/xcf/">developer.gimp.org</a>.
+      <code>xcf_writer.py</code> follows it and GIMP's <code>app/xcf/xcf-save.c</code>:
+      version 10, 8-bit sRGB, zlib-compressed 64 x 64 tiles, layer groups via item paths.
+      The name XCF, the description says, honours GIMP's origin at the eXperimental
+      Computing Facility of the University of California at Berkeley.</dd>
+    <dt>The W3C compositing formulas</dt>
+    <dd>The seven blend modes GIMP computes differently are baked with the formulas of the
+      W3C's Compositing and Blending specification, checked against values worked out by hand.</dd>
+  </dl>
+  <p class="note">The cousin of this page, <a href="https://sandbranch.github.io/inkscape-gimp-link/">Inkscape GIMP Link</a>,
+  goes the other way round: it sends a single image of a drawing to GIMP and back.</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <p><b>GIMP XCF for Inkscape</b> is free software under the
+  <a href="https://github.com/sandbranch/inkscape-xcf-export/blob/main/COPYING">GNU GPL, version 2 or later</a>,
+  like the Inkscape extension it replaces.</p>
+  <p><a href="https://github.com/sandbranch/inkscape-xcf-export">Source on GitHub</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch/inkscape-xcf-export/issues">Issues</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch/inkscape-xcf-export#readme">README</a>
+  <span class="sep">/</span> <a href="https://github.com/sandbranch">More from sandbranch</a></p>
+</footer>
+
+</div>
+</body>
+</html>
