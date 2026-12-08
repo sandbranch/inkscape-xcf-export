@@ -153,9 +153,15 @@
 
 <section>
   <div class="row"><svg class="eye" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6C4 1 12 1 15 6C12 11 4 11 1 6Z" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="8" cy="6" r="2.2" fill="#333"/></svg><span class="thumb checks"></span><h2 id="get">Get it</h2><span class="mode">v0.1.0</span></div>
-  <p class="status"><b>Release status:</b> the first release, 0.1.0, is prepared but not
-  published yet. Until it is, install from the repository; it is Python only, nothing
-  to build.</p>
+  <p>Download release 0.1.0,
+  <a href="https://github.com/sandbranch/inkscape-xcf-export/releases/download/v0.1.0/inkscape-xcf-export-0.1.0.zip"><code>inkscape-xcf-export-0.1.0.zip</code></a>
+  (<a href="https://github.com/sandbranch/inkscape-xcf-export/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+  <a href="https://github.com/sandbranch/inkscape-xcf-export/releases/tag/v0.1.0">release notes</a>),
+  unpack it into Inkscape's extensions folder, then restart Inkscape:</p>
+<pre><code>mkdir -p ~/.config/inkscape/extensions
+unzip inkscape-xcf-export-0.1.0.zip -d ~/.config/inkscape/extensions</code></pre>
+  <p class="status">Python only, nothing to build. <code>INSTALL.txt</code> in the folder
+  has the details (the Flatpak's folder, uninstalling).</p>
   <div>
     <div>
       <h3>Requirements</h3>
@@ -168,7 +174,7 @@
       </ul>
     </div>
     <div>
-      <h3>Install</h3>
+      <h3>Or install from the repository</h3>
 <pre><code>git clone https://github.com/sandbranch/inkscape-xcf-export
 cd inkscape-xcf-export
 # symlinks into your Inkscape extensions folder
