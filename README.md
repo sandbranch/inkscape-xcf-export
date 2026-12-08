@@ -66,6 +66,19 @@ version 10, which GIMP 2.10 introduced, so GIMP 2.10 should read it too,
 but that is not tested yet; neither are older Inkscape versions or
 Windows. Needs numpy and Pillow (the Inkscape Flatpak has both).
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/inkscape-xcf-export/releases/tag/v0.1.0): download
+[`inkscape-xcf-export-0.1.0.zip`](https://github.com/sandbranch/inkscape-xcf-export/releases/download/v0.1.0/inkscape-xcf-export-0.1.0.zip) and unpack it into
+Inkscape's extensions folder, then restart Inkscape:
+
+    mkdir -p ~/.config/inkscape/extensions
+    unzip inkscape-xcf-export-0.1.0.zip -d ~/.config/inkscape/extensions
+
+Python only, nothing to build. `INSTALL.txt` in the folder has the
+details (the Flatpak's folder, uninstalling). Or install from the
+repository as below.
+
 ## Install
 
     dev/install.sh            # symlinks into your Inkscape extensions folder
